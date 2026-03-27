@@ -3,7 +3,7 @@ import json
 from datasets import load_dataset
 from dotenv import load_dotenv
 
-load_dotenv() # Load variables from .env
+load_dotenv()
 
 def prepare_and_upload_dataset(
     source_dataset: str,
@@ -34,7 +34,6 @@ def prepare_and_upload_dataset(
 
     def extract_qa(example):
         try:
-            # Parse the string if it's text, otherwise assume it's already a dict
             data = example["llm_structured_1"]
             if isinstance(data, str):
                 data = json.loads(data)
@@ -47,9 +46,8 @@ def prepare_and_upload_dataset(
             print(f"Error parsing row: {e}")
             return {"question": None, "answer": None}
 
-    # Map the extraction and remove all old columns
     processed_dataset = full_dataset.map(
-        extract_qa, 
+        extract_qa,
         remove_columns=full_dataset.column_names
     )
 
@@ -69,11 +67,9 @@ def prepare_and_upload_dataset(
     split_dataset.push_to_hub(target_repo, token=token)
     print("Upload complete!")
 if __name__ == "__main__":
-    # Configuration - Replace these with your actual values or use environment variables
     # You can also use argparse to make this a proper CLI tool.
-    SOURCE = "Dulence/Sarcastic-QA"  # Example dataset
-    TARGET = "Dulence/Sarcastic-QA-Split" # CHANGE THIS
+    SOURCE = "Dulence/Sarcastic-QA"
+    TARGET = "Dulence/Sarcastic-QA-Split"
     TOKEN = os.environ.get("HF_TOKEN")
-    print(TOKEN)
     # Usage:
     prepare_and_upload_dataset(SOURCE, TARGET, hf_token=TOKEN)
